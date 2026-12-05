@@ -1,0 +1,422 @@
+<!DOCTYPE HTML>
+<html>
+	<head>
+		<title>Gyre Strength Explorer</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<link rel="stylesheet" href="assets/css/main.css" />
+		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+
+		<!-- Plotly (basic bundle: line/scatter/bar only, ~1 MB) for the interactive time series -->
+		<script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.3/plotly-basic.min.js"></script>
+
+		<!-- Page-specific styles. Everything else comes from the Hyperspace template (main.css). -->
+		<style>
+			.gyre-controls {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.75em;
+				margin-bottom: 2em;
+			}
+			.gyre-controls select { width: auto; min-width: 8em; padding-right: 3em; }
+			.gyre-controls .button { margin: 0; }
+
+			.gyre-card h3 { margin-bottom: 0.25em; }
+			.gyre-card .value {
+				font-size: 2.6em;
+				font-weight: bold;
+				line-height: 1.1;
+				margin: 0.2em 0 0.1em 0;
+				color: #ffffff;
+			}
+			.gyre-card .value small { font-size: 0.4em; font-weight: normal; opacity: 0.75; }
+			.gyre-card .verdict { font-weight: bold; margin-bottom: 0.5em; color: #ffffff; }
+			.gyre-card p { margin-bottom: 0.4em; }
+			.gyre-card .missing { opacity: 0.75; font-style: italic; }
+
+			#gyre-plot { width: 100%; height: 520px; margin-bottom: 1em; }
+			.gyre-note { font-size: 0.85em; opacity: 0.75; }
+
+		</style>
+	</head>
+	<body class="is-preload">
+
+		<!-- Header -->
+			<header id="header">
+				<a href="index.html" class="title">Julia Neme</a>
+				<nav>
+					<ul>
+						<li><a href="index.html">Home</a></li>
+						<li><a href="weddell_gyre.html">Weddell Gyre</a></li>
+						<li><a href="gyre_strength.html" class="active">Gyre Strength</a></li>
+					</ul>
+				</nav>
+			</header>
+
+		<!-- Wrapper -->
+			<div id="wrapper">
+				<section id="main" class="wrapper">
+					<div class="inner">
+						<h1 class="major">Weddell &amp; Ross Gyre strength</h1>
+
+						<p>The Weddell and Ross Gyres are the two large clockwise circulations of the Southern Ocean's
+						subpolar seas. Using observations, we built monthly time series of how strong each gyre is
+						(their volume transport, in Sverdrups; 1&nbsp;Sv = one million cubic metres of water per second).
+						Pick a month below to see how strong each gyre was, and how that compares with the same month in other years.</p>
+
+						<!-- Month picker -->
+						<div class="gyre-controls" role="group" aria-label="Choose a month">
+							<button type="button" class="button small" id="prev-month" aria-label="Previous month">&lsaquo; Prev</button>
+							<select id="month-select" aria-label="Month"></select>
+							<select id="year-select" aria-label="Year"></select>
+							<button type="button" class="button small" id="next-month" aria-label="Next month">Next &rsaquo;</button>
+							<button type="button" class="button small" id="latest-month">Latest</button>
+						</div>
+
+						<!-- One card per gyre (filled in by the script below) -->
+						<div class="row" id="gyre-cards" aria-live="polite">
+							<div class="col-6 col-12-small"><div class="box gyre-card" id="card-weddell"></div></div>
+							<div class="col-6 col-12-small"><div class="box gyre-card" id="card-ross"></div></div>
+						</div>
+
+						<h2>The full record</h2>
+						<p class="gyre-note">The white line is the multi-product average and the shaded envelope spans the weakest to the strongest
+						of the individual observational products (EN4, IAP, SOMC and WOA) in each month.
+						The yellow marker is the month you selected. Click anywhere on the series to jump to that month;
+						drag to zoom, double-click to reset.</p>
+						<div id="gyre-plot"></div>
+
+						<h2>Data &amp; citation</h2>
+						<p>Download the data (netCDF): <span id="download-links"></span>.
+						If you use these data, please cite: <em>Author(s), Year. Title. Journal. DOI</em>.</p>
+
+						<noscript><p>This page needs JavaScript to show the interactive explorer. You can still
+						download the data:
+						<a href="data/gyre_strength_weddell.nc">Weddell Gyre</a>, <a href="data/gyre_strength_ross.nc">Ross Gyre</a>.</p></noscript>
+					</div>
+				</section>
+			</div>
+
+		<!-- Footer -->
+			<footer id="footer" class="wrapper alt">
+				<div class="inner">
+					<ul class="menu">
+						<li>&copy; Julia Neme. All rights reserved.</li><li>Design: <a href="http://html5up.net">HTML5 UP</a></li>
+					</ul>
+				</div>
+			</footer>
+
+		<!-- Template scripts -->
+			<script src="assets/js/jquery.min.js"></script>
+			<script src="assets/js/jquery.scrollex.min.js"></script>
+			<script src="assets/js/jquery.scrolly.min.js"></script>
+			<script src="assets/js/browser.min.js"></script>
+			<script src="assets/js/breakpoints.min.js"></script>
+			<script src="assets/js/util.js"></script>
+			<script src="assets/js/main.js"></script>
+
+		<!-- Gyre explorer: reads the netCDF files directly in the browser with h5wasm
+		     (netCDF-4 files are HDF5 files underneath). -->
+			<script type="module">
+				import h5wasm from 'https://cdn.jsdelivr.net/npm/h5wasm@0.10.3/dist/esm/hdf5_hl.js';
+
+				// ---------------------------------------------------------------
+				// Settings: this is the only part you should need to edit.
+				// ---------------------------------------------------------------
+				const GYRES = [
+					{ key: 'weddell', name: 'Weddell Gyre', file: 'data/gyre_strength_weddell.nc' },
+					{ key: 'ross',    name: 'Ross Gyre',    file: 'data/gyre_strength_ross.nc' }
+				];
+				const VARIABLE = 'gstr';                       // strength variable, dims (product, time)
+				const CENTRAL_PRODUCT = 'multi_product_average'; // the line; all other products form the envelope
+				const MONTHS = ['January','February','March','April','May','June',
+				                'July','August','September','October','November','December'];
+
+				// Colours chosen for contrast on the template's teal background (#4a7c88)
+				const LINE = '#ffffff';
+				const BAND = 'rgba(255,255,255,0.18)';
+				const HIGHLIGHT = '#ffd27a';
+				const GRID = 'rgba(255,255,255,0.15)';
+
+				let FS;
+				let UNITS = 'Sv';   // replaced by the file's "units" attribute if present
+
+				// ---------------------------------------------------------------
+				// netCDF reading
+				// ---------------------------------------------------------------
+				const pad = n => String(n).padStart(2, '0');
+
+				// CF time ("days since 2002-12-31", also hours/minutes/seconds) -> ['2003-01', ...]
+				function decodeTime(values, units) {
+					const m = /^\s*(day|hour|minute|second)s?\s+since\s+(\d{1,4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/i.exec(units);
+					if (!m) throw new Error('Unrecognised time units: ' + units);
+					const scale = { day: 86400e3, hour: 3600e3, minute: 60e3, second: 1e3 }[m[1].toLowerCase()];
+					const origin = Date.UTC(+m[2], +m[3] - 1, +m[4], +(m[5] || 0), +(m[6] || 0), +(m[7] || 0));
+					return Array.from(values, v => {
+						const d = new Date(origin + v * scale);
+						return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1);
+					});
+				}
+
+				const attr = (obj, name) => (obj.attrs && obj.attrs[name]) ? obj.attrs[name].value : undefined;
+				const scalar = v => (v && v.length !== undefined && typeof v !== 'string') ? v[0] : v;
+
+				// Returns { 'YYYY-MM': { mid, lo, hi }, ... } for one gyre
+				async function loadGyre(gyre) {
+					const res = await fetch(gyre.file);
+					if (!res.ok) throw new Error(`${gyre.file}: HTTP ${res.status}`);
+					const name = gyre.key + '.nc';
+					FS.writeFile(name, new Uint8Array(await res.arrayBuffer()));
+					const f = new h5wasm.File(name, 'r');
+					try {
+						const v = f.get(VARIABLE);
+						const products = Array.from(f.get('product').value, String);
+						const timeVar = f.get('time');
+						const dates = decodeTime(timeVar.value, String(scalar(attr(timeVar, 'units'))));
+						const units = attr(v, 'units') || attr(f, 'units');
+						if (units) UNITS = String(scalar(units));
+
+						const fill = scalar(attr(v, '_FillValue'));
+						const raw = Array.from(v.value, x => (x === fill || !isFinite(x)) ? NaN : x);
+						const [n0, n1] = v.shape;
+						// Works whether the variable is stored (product, time) or (time, product)
+						const get = (p, t) => (n0 === products.length) ? raw[p * n1 + t] : raw[t * n1 + p];
+
+						const iMid = products.indexOf(CENTRAL_PRODUCT);
+						if (iMid < 0) throw new Error(`${gyre.file}: no product called "${CENTRAL_PRODUCT}"`);
+						const others = products.map((_, i) => i).filter(i => i !== iMid);
+
+						const out = {};
+						dates.forEach((date, t) => {
+							const env = others.map(p => get(p, t)).filter(isFinite);
+							out[date] = {
+								mid: get(iMid, t),
+								lo: env.length ? Math.min(...env) : NaN,
+								hi: env.length ? Math.max(...env) : NaN
+							};
+						});
+						return out;
+					} finally {
+						f.close();
+						FS.unlink(name);
+					}
+				}
+
+				// Merge all gyres into one row per month: { date, weddell, weddell_lo, weddell_hi, ross, ... }
+				async function loadData() {
+					FS = (await h5wasm.ready).FS;   // h5wasm's in-memory file system
+					const results = await Promise.allSettled(GYRES.map(loadGyre));
+					const loaded = [], byDate = {};
+					results.forEach((r, i) => {
+						const g = GYRES[i];
+						if (r.status !== 'fulfilled') { console.warn('Could not load', g.file, r.reason); return; }
+						loaded.push(g);
+						for (const [date, s] of Object.entries(r.value)) {
+							const row = byDate[date] || (byDate[date] = { date });
+							row[g.key] = s.mid; row[g.key + '_lo'] = s.lo; row[g.key + '_hi'] = s.hi;
+						}
+					});
+					if (!loaded.length) throw new Error('none of the data files could be read');
+					const rows = Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date));
+					return { rows, loaded };
+				}
+
+				// ---------------------------------------------------------------
+				// Statistics for one gyre in one month
+				// ---------------------------------------------------------------
+				function describe(rows, gyre, date) {
+					const row = rows.find(r => r.date === date);
+					const value = row ? row[gyre.key] : NaN;
+					if (!isFinite(value)) return { missing: true };
+					const month = date.slice(5, 7);
+
+					// All years with a value for this calendar month
+					const same = rows.filter(r => r.date.slice(5, 7) === month && isFinite(r[gyre.key]));
+					const vals = same.map(r => r[gyre.key]);
+					const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+					const sd = Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / (vals.length - 1));
+					const years = same.map(r => +r.date.slice(0, 4));
+					const others = vals.length - 1;
+
+					return {
+						value, mean,
+						lo: row[gyre.key + '_lo'], hi: row[gyre.key + '_hi'],
+						anomaly: value - mean,
+						z: (value - mean) / sd,
+						pctStronger: others > 0 ? Math.round(100 * vals.filter(v => v < value).length / others) : null,
+						rank: vals.filter(v => v > value).length + 1,   // 1 = strongest
+						n: vals.length,
+						firstYear: Math.min(...years), lastYear: Math.max(...years)
+					};
+				}
+
+				function verdict(z) {
+					const a = Math.abs(z);
+					if (a < 0.5) return 'Close to normal for this time of year';
+					const dir = z > 0 ? 'stronger' : 'weaker';
+					return (a < 1.5 ? 'Somewhat ' : 'Much ') + dir + ' than usual for this time of year';
+				}
+
+				const fmt = (x, d = 1) => x.toFixed(d);
+				const signed = x => (x >= 0 ? '+' : '−') + fmt(Math.abs(x));
+
+				// ---------------------------------------------------------------
+				// Rendering
+				// ---------------------------------------------------------------
+				function renderCard(rows, gyre, date, available) {
+					const el = document.getElementById('card-' + gyre.key);
+					if (!el) return;
+					if (!available) {
+						el.innerHTML = `<h3>${gyre.name}</h3><p class="missing">Data for the ${gyre.name} are not available yet.</p>`;
+						return;
+					}
+					const monthName = MONTHS[+date.slice(5, 7) - 1];
+					const label = monthName + ' ' + date.slice(0, 4);
+					const s = describe(rows, gyre, date);
+					if (s.missing) {
+						el.innerHTML = `<h3>${gyre.name}</h3><p class="missing">No estimate is available for ${label}.</p>`;
+						return;
+					}
+
+					const rangeText = (isFinite(s.lo) && isFinite(s.hi))
+						? `<p>Individual products range from ${fmt(s.lo)} to ${fmt(s.hi)} ${UNITS}.</p>` : '';
+					let rankText;
+					if (s.rank === 1) rankText = `The strongest ${monthName} on record (${s.firstYear}–${s.lastYear}).`;
+					else if (s.rank === s.n) rankText = `The weakest ${monthName} on record (${s.firstYear}–${s.lastYear}).`;
+					else rankText = `Stronger than ${s.pctStronger}% of other ${monthName}s (${s.firstYear}–${s.lastYear}).`;
+
+					el.innerHTML = `
+						<h3>${gyre.name}</h3>
+						<p class="value">${fmt(s.value)} ${UNITS}</p>
+						<p class="verdict">${verdict(s.z)}</p>
+						${rangeText}
+						<p>${signed(s.anomaly)} ${UNITS} compared with the average ${monthName} (${fmt(s.mean)} ${UNITS}).</p>
+						<p>${rankText}</p>`;
+				}
+
+				function renderPlot(rows, gyres, date) {
+					const x = rows.map(r => r.date + '-15');   // mid-month
+					const selX = date + '-15';
+					const traces = [], annotations = [];
+					const n = gyres.length, gap = 0.12, h = (1 - gap * (n - 1)) / n;
+					const domains = gyres.map((_, i) => [1 - (i + 1) * h - i * gap, 1 - i * h - i * gap]);
+					const axisStyle = { gridcolor: GRID, zeroline: false, linecolor: GRID, tickcolor: GRID };
+					const layout = {
+						paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+						font: { family: 'Arial, Helvetica, sans-serif', color: 'rgba(255,255,255,0.75)', size: 12 },
+						margin: { l: 55, r: 15, t: 25, b: 35 },
+						hovermode: 'closest',
+						hoverlabel: { bgcolor: '#ffffff', bordercolor: '#ffffff', font: { color: '#312450' } },
+						xaxis: Object.assign({ type: 'date', anchor: n > 1 ? 'y' + n : 'y' }, axisStyle),
+						shapes: [{ type: 'line', xref: 'x', yref: 'paper', x0: selX, x1: selX, y0: 0, y1: 1,
+							line: { color: HIGHLIGHT, width: 1, dash: 'dot' } }],
+						annotations
+					};
+
+					gyres.forEach((g, i) => {
+						const yaxis = i === 0 ? 'y' : 'y' + (i + 1);
+						layout[i === 0 ? 'yaxis' : 'yaxis' + (i + 1)] =
+							Object.assign({ domain: domains[i], title: { text: UNITS } }, axisStyle);
+						const y = rows.map(r => r[g.key]);
+						const lo = rows.map(r => r[g.key + '_lo']);
+						const hi = rows.map(r => r[g.key + '_hi']);
+
+						// Envelope: one closed polygon per run of consecutive valid months, so gaps stay gaps
+						let run = [];
+						const flush = () => {
+							if (run.length > 1) traces.push({
+								x: run.map(k => x[k]).concat(run.map(k => x[k]).reverse()),
+								y: run.map(k => hi[k]).concat(run.map(k => lo[k]).reverse()),
+								yaxis, mode: 'lines', fill: 'toself', fillcolor: BAND,
+								line: { width: 0 }, hoverinfo: 'skip', showlegend: false });
+							run = [];
+						};
+						lo.forEach((v, k) => (isFinite(v) && isFinite(hi[k])) ? run.push(k) : flush());
+						flush();
+
+						traces.push({ x, y, yaxis, mode: 'lines', name: g.name, showlegend: false,
+							line: { color: LINE, width: 2 },
+							customdata: rows.map(r => [r[g.key + '_lo'], r[g.key + '_hi']]),
+							hovertemplate: `<b>${g.name}</b><br>%{x|%B %Y}<br>%{y:.1f} ${UNITS}` +
+								`<br>Products: %{customdata[0]:.1f}–%{customdata[1]:.1f} ${UNITS}<extra></extra>` });
+
+						const selRow = rows.find(r => r.date === date);
+						traces.push({ x: [selX], y: [selRow ? selRow[g.key] : null], yaxis, mode: 'markers',
+							marker: { color: HIGHLIGHT, size: 11, line: { color: '#4a7c88', width: 2 } },
+							hoverinfo: 'skip', showlegend: false });
+
+						annotations.push({ text: `<b>${g.name}</b>`, xref: 'paper', yref: 'paper',
+							x: 0, y: domains[i][1], xanchor: 'left', yanchor: 'bottom', showarrow: false,
+							font: { size: 14, color: '#ffffff' } });
+					});
+
+					// Keep the user's zoom when the selection changes
+					const plotEl = document.getElementById('gyre-plot');
+					plotEl.style.height = (n > 1 ? 520 : 300) + 'px';
+					if (plotEl.layout && plotEl.layout.xaxis && plotEl.layout.xaxis.range && !plotEl.layout.xaxis.autorange) {
+						layout.xaxis.range = plotEl.layout.xaxis.range;
+					}
+					return Plotly.react(plotEl, traces, layout,
+						{ responsive: true, displaylogo: false,
+						  modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d'] });
+				}
+
+				// ---------------------------------------------------------------
+				// Controls
+				// ---------------------------------------------------------------
+				async function init() {
+					const { rows, loaded } = await loadData();
+					const dates = rows.map(r => r.date);
+					const first = dates[0], last = dates[dates.length - 1];
+
+					document.getElementById('download-links').innerHTML = loaded
+						.map(g => `<a href="${g.file}" download>${g.name}</a>`).join(', ');
+
+					const yearSel = document.getElementById('year-select');
+					const monthSel = document.getElementById('month-select');
+					for (let y = +first.slice(0, 4); y <= +last.slice(0, 4); y++) yearSel.add(new Option(y, y));
+					MONTHS.forEach((m, i) => monthSel.add(new Option(m, pad(i + 1))));
+
+					const clamp = d => d < first ? first : (d > last ? last : d);
+					const shift = (date, k) => {
+						const d = new Date(+date.slice(0, 4), +date.slice(5, 7) - 1 + k, 1);
+						return d.getFullYear() + '-' + pad(d.getMonth() + 1);
+					};
+
+					let current;
+					function select(date) {
+						current = clamp(date);
+						yearSel.value = current.slice(0, 4);
+						monthSel.value = current.slice(5, 7);
+						document.getElementById('prev-month').disabled = current === first;
+						document.getElementById('next-month').disabled = current === last;
+						GYRES.forEach(g => renderCard(rows, g, current, loaded.includes(g)));
+						renderPlot(rows, loaded, current);
+						history.replaceState(null, '', '#' + current);   // shareable link, e.g. gyre_strength.html#2015-03
+					}
+
+					yearSel.addEventListener('change', () => select(yearSel.value + '-' + monthSel.value));
+					monthSel.addEventListener('change', () => select(yearSel.value + '-' + monthSel.value));
+					document.getElementById('prev-month').addEventListener('click', () => select(shift(current, -1)));
+					document.getElementById('next-month').addEventListener('click', () => select(shift(current, +1)));
+					document.getElementById('latest-month').addEventListener('click', () => select(last));
+
+					const fromHash = location.hash.slice(1);
+					select(/^\d{4}-\d{2}$/.test(fromHash) ? fromHash : last);
+
+					document.getElementById('gyre-plot').on('plotly_click', ev => {
+						const p = ev.points && ev.points[0];
+						if (p) select(String(p.x).slice(0, 7));
+					});
+				}
+
+				init().catch(err => {
+					document.getElementById('gyre-cards').innerHTML =
+						'<p>Sorry, the data could not be loaded (' + err.message + ').</p>';
+					console.error(err);
+				});
+			</script>
+
+	</body>
+</html>
