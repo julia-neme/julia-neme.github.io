@@ -369,7 +369,8 @@
 					const dates = rows.map(r => r.date);
 					const first = dates[0], last = dates[dates.length - 1];
 
-					document.getElementById('download-links').innerHTML = loaded
+					const links = document.getElementById('download-links');
+					if (links) links.innerHTML = loaded
 						.map(g => `<a href="${g.file}" download>${g.name}</a>`).join(', ');
 
 					const yearSel = document.getElementById('year-select');
