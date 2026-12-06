@@ -19,7 +19,7 @@
 .tiles article {
 	display: flex;
 	flex-direction: column;
-	aspect-ratio: 1 / 1;               /* square tiles; they grow taller if the text needs it */
+	/* aspect-ratio: 1 / 1;               square tiles; they grow taller if the text needs it */
 	padding: 2em;
 	border-radius: 6px;
 	background-color: var(--tile-color, #124a50);
