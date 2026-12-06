@@ -110,9 +110,9 @@
 }
 
 /* Tile colours: add class="style1" ... "style6" to an <article> */
-.tiles article.style1 { --tile-color: #124a50; }  /* dark teal  */
-.tiles article.style2 { --tile-color: #c8462c; }  /* rust       */
-.tiles article.style3 { --tile-color: #2f6f9f; }  /* ocean blue */
+.tiles article.style1 { --tile-color: #114b4f; }  /* dark teal  */
+.tiles article.style2 { --tile-color: #4a7c88; }  /* rust       */
+.tiles article.style3 { --tile-color: #78a4b0; }  /* ocean blue */
 .tiles article.style4 { --tile-color: #b8791d; }  /* amber      */
 .tiles article.style5 { --tile-color: #5e42a6; }  /* purple     */
 .tiles article.style6 { --tile-color: #3c7a4a; }  /* green      */
