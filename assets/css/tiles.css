@@ -1,114 +1,64 @@
 /* Research tiles, in the style of HTML5 UP's "Phantom" template.
    Link this file in index.html after main.css. */
-
+ 
 .tiles {
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);   /* 3 per row on wide screens */
 	gap: 1.5em;
 	margin: 0 0 2em 0;
 }
-
+ 
 @media screen and (max-width: 980px) {
 	.tiles { grid-template-columns: repeat(2, 1fr); }
 }
-
+ 
 @media screen and (max-width: 560px) {
 	.tiles { grid-template-columns: 1fr; }
 }
-
+ 
 .tiles article {
-	position: relative;
-	aspect-ratio: 1 / 1;               /* square tiles */
-	overflow: hidden;
-	border-radius: 6px;
-	background: #ffffff;               /* shows behind schematics with transparent backgrounds */
-}
-
-/* The picture */
-.tiles article .image {
-	position: absolute;
-	inset: 0;
-	margin: 0;
-}
-
-.tiles article .image img {
-	width: 100%;
-	height: 100%;
-	object-fit: contain;               /* whole schematic visible; use "cover" for photos */
-	padding: 8%;
-	box-sizing: border-box;
-	display: block;
-	transition: transform 0.5s ease;
-}
-
-/* Coloured overlay */
-.tiles article .image:before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	background: var(--tile-color, #124a50);
-	opacity: 0.6;                      /* how much colour covers the picture */
-	z-index: 1;
-	transition: opacity 0.5s ease;
-}
-
-/* Whole tile is a link */
-.tiles article > a {
-	position: absolute;
-	inset: 0;
-	z-index: 2;
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	text-align: center;
-	padding: 1.5em;
-	color: #ffffff;
-	border-bottom: 0;
-	text-decoration: none;
+	aspect-ratio: 1 / 1;               /* square tiles; they grow taller if the text needs it */
+	padding: 2em;
+	border-radius: 6px;
+	background-color: var(--tile-color, #124a50);
+	transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
-
+ 
+.tiles article:hover {
+	transform: translateY(-4px);
+	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+ 
 .tiles article h2 {
 	color: #ffffff;
-	text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 	font-size: 1.4em;
-	margin: 0;
-	transition: transform 0.5s ease;
+	margin: 0 0 0.75em 0;
 }
-
-.tiles article .content {
-	max-height: 0;
-	opacity: 0;
-	overflow: hidden;
-	transition: max-height 0.5s ease, opacity 0.5s ease, margin 0.5s ease;
-}
-
-.tiles article .content p {
-	color: #ffffff;
+ 
+.tiles article p {
+	color: rgba(255, 255, 255, 0.85);
 	font-size: 0.95em;
 	line-height: 1.6;
-	margin: 0;
+	margin: 0 0 1.5em 0;
 }
-
-/* Hover / keyboard focus: description slides in */
-.tiles article:hover .content,
-.tiles article > a:focus-visible .content {
-	max-height: 12em;
-	opacity: 1;
-	margin-top: 0.75em;
+ 
+/* Keep the button at the bottom of the tile */
+.tiles article .actions {
+	margin-top: auto;
+	margin-bottom: 0;
 }
-
-.tiles article:hover .image img { transform: scale(1.05); }
-
-.tiles article:hover .image:before,
-.tiles article > a:focus-visible ~ .image:before { opacity: 0.92; }
-
-/* Touch screens have no hover: always show the description */
-@media (hover: none) {
-	.tiles article .content { max-height: 12em; opacity: 1; margin-top: 0.75em; }
-	.tiles article .image:before { opacity: 0.85; }
+ 
+.tiles article .actions li {
+	padding-bottom: 0;
 }
-
+ 
+/* Button text takes the tile's colour */
+.tiles article .button.primary {
+	color: var(--tile-color, #124a50) !important;
+}
+ 
 /* Tile colours: add class="style1" ... "style6" to an <article> */
 .tiles article.style1 { --tile-color: #114b4f; }  /* dark teal  */
 .tiles article.style2 { --tile-color: #4a7c88; }  /* rust       */
