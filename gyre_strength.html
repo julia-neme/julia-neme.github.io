@@ -288,18 +288,12 @@
 
 					const rangeText = (isFinite(s.lo) && isFinite(s.hi))
 						? `<p>Individual products range from ${fmt(s.lo)} to ${fmt(s.hi)} ${UNITS}.</p>` : '';
-					let rankText;
-					if (s.rank === 1) rankText = `The strongest ${monthName} on record (${s.firstYear}–${s.lastYear}).`;
-					else if (s.rank === s.n) rankText = `The weakest ${monthName} on record (${s.firstYear}–${s.lastYear}).`;
-					else rankText = `Stronger than ${s.pctStronger}% of other ${monthName}s (${s.firstYear}–${s.lastYear}).`;
-
 					el.innerHTML = `
 						<h3>${gyre.name}</h3>
 						<p class="value">${fmt(s.value)} ${UNITS}</p>
 						<p class="verdict">${verdict(s.z)}</p>
 						${rangeText}
-						<p>${signed(s.anomaly)} ${UNITS} compared with the average ${monthName} (${fmt(s.mean)} ${UNITS}).</p>
-						<p>${rankText}</p>`;
+						<p>The climatological ${monthName} strength is of ${fmt(s.mean)} ${UNITS}.</p>`;
 				}
 
 				function renderPlot(rows, gyres, date) {
