@@ -3,7 +3,7 @@
 
 .tiles {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);   /* 3 per row on wide screens */
+	grid-template-columns: repeat(2, 1fr);   /* 3 per row on wide screens */
 	gap: 1.5em;
 	margin: 0 0 2em 0;
 }
