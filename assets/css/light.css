@@ -1,0 +1,64 @@
+/* Light theme for individual pages (white background, dark text).
+   Link this file AFTER main.css on any page that should use it:
+   <link rel="stylesheet" href="assets/css/light.css" />            */
+
+:root {
+	--ink: #000000;          /* body text */
+	--accent: #114b4f;       /* headings, header bar text, links */
+	--rule: rgba(0, 0, 0, 0.12);
+}
+
+/* Page */
+body { background: #ffffff; }
+
+body, input, select, textarea { color: var(--ink); }
+
+h1, h2, h3, h4, h5, h6 { color: var(--accent); }
+
+strong, b { color: var(--ink); }
+
+h1.major:after { background-image: linear-gradient(to right, var(--accent), rgba(17, 75, 79, 0.25)); }
+
+a { border-bottom-color: rgba(17, 75, 79, 0.4); color: var(--accent); }
+a:hover { color: var(--accent); border-bottom-color: transparent; }
+
+hr { border-bottom-color: var(--rule); }
+blockquote { border-left-color: var(--rule); }
+code { background: rgba(0, 0, 0, 0.04); border-color: var(--rule); }
+.box { border-color: var(--rule); }
+
+/* Header bar */
+#header {
+	background-color: #ffffff;
+	border-bottom: solid 1px var(--rule);
+}
+#header > .title { color: var(--accent); }
+#header > nav > ul > li a { color: rgba(17, 75, 79, 0.55); }
+#header > nav > ul > li a:hover { color: var(--accent); }
+#header > nav > ul > li a.active { color: var(--accent); }
+
+/* Footer */
+#footer.wrapper.alt { background-color: #ffffff; border-top: solid 1px var(--rule); }
+#footer, #footer .menu li { color: rgba(0, 0, 0, 0.55); }
+#footer .menu > li { border-left-color: var(--rule); }
+#footer > .inner a { border-bottom-color: var(--rule); }
+
+/* Buttons and form controls */
+.button {
+	border-color: rgba(17, 75, 79, 0.35) !important;
+	color: var(--accent) !important;
+}
+.button:hover { border-color: var(--accent) !important; }
+.button:after { background-color: var(--accent); }
+.button:disabled { opacity: 0.35; }
+.button.primary { background-color: var(--accent); color: #ffffff !important; }
+
+input[type="text"], input[type="email"], select, textarea {
+	background-color: #ffffff;
+	border-color: rgba(0, 0, 0, 0.2);
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+select {
+	background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M9.4,12.3l10.4,10.4l10.4-10.4c0.5-0.5,1.3-0.5,1.8,0l3.3,3.3c0.5,0.5,0.5,1.3,0,1.8L20.7,31.9c-0.5,0.5-1.3,0.5-1.8,0L4.3,17.3c-0.5-0.5-0.5-1.3,0-1.8l3.3-3.3C8.1,11.8,8.9,11.8,9.4,12.3z' fill='%23114b4f' /%3E%3C/svg%3E");
+}
+select option { color: var(--ink); background: #ffffff; }
