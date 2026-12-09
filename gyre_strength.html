@@ -2,6 +2,14 @@
 <html>
 	<head>
 		<title>Gyre Strength Explorer</title>
+		<meta name="description" content="Explore monthly observation-based time series of Weddell Gyre and Ross Gyre strength (2003–2021). Pick a month to see gyre transport, anomalies and the spread across observational products." />
+		<link rel="canonical" href="https://julia-neme.github.io/gyre_strength.html" />
+		
+		<!-- Preview when the link is shared on social media or Slack -->
+		<meta property="og:title" content="Weddell and Ross Gyre Strength Explorer" />
+		<meta property="og:description" content="Monthly observation-based time series of Weddell and Ross Gyre strength." />
+		<meta property="og:url" content="https://julia-neme.github.io/gyre_strength.html" />
+		<meta property="og:type" content="website" />
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 		<link rel="stylesheet" href="assets/css/main.css" />
@@ -47,6 +55,29 @@
 			.gyre-note { font-size: 0.85em; opacity: 0.75; }
 
 		</style>
+		<script type="application/ld+json">
+			{
+			  "@context": "https://schema.org/",
+			  "@type": "Dataset",
+			  "name": "Two Decades of Ross and Weddell Gyre Variability from Observations",
+			  "description": "Monthly time series of Weddell Gyre and Ross Gyre strength (volume transport, Sv) from geostrophic transports computed from observational products (EN4, IAP, SOMC, WOA) and their multi-product average, 2003–2021.",
+			  "url": "https://julia-neme.github.io/gyre_strength.html",
+			  "sameAs": "https://doi.org/10.5281/zenodo.20371033",
+			  "identifier": "https://doi.org/10.5281/zenodo.20371033",
+			  "keywords": ["Weddell Gyre", "Ross Gyre", "gyre strength", "Southern Ocean", "ocean circulation", "volume transport"],
+			  "license": "https://creativecommons.org/licenses/by/4.0/",
+			  "creator": [{ "@type": "Person", "name": "Julia Neme", "affiliation": "Australian National University" },
+						  { "@type": "Person", "name": "Matthis Auger", "affiliation": "Université de Bretagne Occidentale" }],
+			  "temporalCoverage": "2003-01/2021-12",
+			  "spatialCoverage": { "@type": "Place", "name": "Southern Ocean: Weddell Sea and Ross Sea" },
+			  "variableMeasured": "Gyre strength (Sv)",
+			  "distribution": [{
+			    "@type": "DataDownload",
+			    "encodingFormat": "application/x-netcdf",
+			    "contentUrl": "https://julia-neme.github.io/data/gyre_strength_weddell.nc"
+			  }]
+			}
+		</script>
 	</head>
 	<body class="is-preload">
 
@@ -96,7 +127,7 @@
 						drag to zoom, double-click to reset.</p>
 
 						<h3>How was this constructed?</h3>
-						<p class="gyre-note">To construct this record we use the geostrophic approximation, which allows to calculate ocean velocities from a pressure field. To calculate the pressure field, we use a combination of <a href="https://essd.copernicus.org/articles/18/6043/2026/essd-18-6043-2026.html">satellite altimetry</a> and four different temperature/salinity observations (<a href="https://www.ncei.noaa.gov/access/world-ocean-atlas-2023/">WOA23</a>, <a href="https://www.metoffice.gov.uk/hadobs/en4/">EN4</a>, <a href="http://www.ocean.iap.ac.cn/">IAP</a>, <a href="https://zenodo.org/records/13148501">SOMC</a>). Given the sparcity of observations in the region, the temperature/salinity products consist of a monthly climatology, and thus lack interannual variablity - the interannual variability in the gyre strength records stems only from the satellite observations.</p>
+						<p class="gyre-note">To construct this record we use the geostrophic approximation, which allows to calculate ocean velocities from a pressure field. To calculate the pressure field, we use a combination of <a href="https://essd.copernicus.org/articles/18/6043/2026/essd-18-6043-2026.html">satellite altimetry</a> and four different temperature/salinity observations (<a href="https://www.ncei.noaa.gov/access/world-ocean-atlas-2023/">WOA23</a>, <a href="https://www.metoffice.gov.uk/hadobs/en4/">EN4</a>, <a href="http://www.ocean.iap.ac.cn/">IAP</a>, <a href="https://zenodo.org/records/13148501">SOMC</a>). Given the sparcity of observations in the region, the temperature/salinity products consist of a monthly climatology, and thus lack interannual variablity - interannual variability in the gyre strength records stems only from the satellite observations.</p>
 
 						<p class="gyre-note">For more information on the methods, please refer to our <a href="https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2026GL123905">paper</a></p>
 
